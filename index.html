@@ -160,6 +160,8 @@ small.mut{color:var(--mut)}
 .azs2{margin:12px 2px 4px;font-size:12px;line-height:1.7;color:var(--mut);border-top:1px dashed var(--bd);padding-top:8px}.azs2 b{color:var(--tx)}
 .vtorg{font-weight:700;color:var(--pri);margin:-2px 0 8px;font-size:14px}
 .vt3{display:grid;grid-template-columns:1fr;gap:0}
+#vtv .azb{width:100%;max-width:820px;margin:0 auto}
+@media(min-width:760px){#vtv .vt3{grid-template-columns:repeat(3,1fr);gap:12px}#vtv .vt3 .card{margin-bottom:12px}.vtv{font-size:22px}}
 .vtbig{font-size:22px!important;font-weight:800;text-align:center}.vtv{font-size:26px;font-weight:800;color:var(--pri);padding:6px 0}.vtv small{font-size:13px;color:var(--mut);font-weight:600}
 .vtb{display:inline-block;padding:4px 12px;border-radius:99px;font-size:13px;font-weight:700}.vtb.ok{background:#dcfce7;color:#166534}.vtb.lack{background:#fee2e2;color:#991b1b}.vtb.over{background:#fef3c7;color:#92400e}.vtb.wait{background:var(--soft);color:var(--mut)}
 .vtr{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--bd);padding:10px 0;flex-wrap:wrap}.vtr.x{background:var(--soft);border-radius:12px;padding:8px;margin:6px 0;border:none}
@@ -186,7 +188,7 @@ small.mut{color:var(--mut)}
 <script>
 'use strict';
 /* ============ إعدادات عامة ============ */
-const VERSION = '2.5.0';
+const VERSION = '2.7.0';
 // للمزامنة بحساب جوجل: ضع إعدادات Firebase هنا (الخطوات في الشرح المرفق). لو فاضي يشتغل التطبيق بوضع الضيف/الأوفلاين.
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCeqya2DH8tj9wsvbtfa3kpfTbiB8Es_CE",
@@ -273,7 +275,7 @@ const defaultMizan = () => ({sections:[
   {id:'s_sunan', name:'السنن', icon:'🌿', sub:'الضحى، السنن الرواتب بالتفصيل، وقيام الليل والوتر', items:['صلاة الضحى', 'راتبة الفجر (2 قبل الفجر)', 'راتبة الظهر (4 قبل + 2 بعد)', 'راتبة المغرب (2 بعد)', 'راتبة العشاء (2 بعد)', 'قيام الليل', 'الوتر'].map((n, i) => mzChk('i_sunan' + i, n))},
   {id:'s_adhkar', name:'الأذكار', icon:'✨', sub:'حضور القلب وطمأنينة اليوم', items:['أذكار الصباح', 'أذكار المساء', 'أذكار النوم', 'أذكار الصلوات (بعد الصلاة)', 'ورد الذكر', 'ورد الصلاة على النبي ﷺ'].map((n, i) => mzChk('i_adhkar' + i, n))}
 ], days:{}, fired:{}, snz:{}});
-const blank = () => ({v:1, tasks:[], tx:[], mz:defaultMizan(), az:{n:{}, c:[]}, vault:{recs:[]}, templates:defaultTemplates(), cats:DEFAULT_CATS.map(c => ({...c})), settings:{theme:'auto', lang:'ar', pin:null, budget:0, catBudgets:{}, moneyMode:'all', azAuto:true, azVib:true}, focusLog:{}, updated:0});
+const blank = () => ({v:1, tasks:[], tx:[], mz:defaultMizan(), az:{n:{}, c:[]}, vault:{recs:[]}, trash:[], templates:defaultTemplates(), cats:DEFAULT_CATS.map(c => ({...c})), settings:{theme:'auto', lang:'ar', pin:null, budget:0, catBudgets:{}, moneyMode:'all', azAuto:true, azVib:true}, focusLog:{}, updated:0});
 let S = null;
 let session = null;
 const ui = {page:'home', date:today(), cat:'all', filter:'day', q:'', prio:'m', ntype:'none', chart:false, openSub:null, calMonth:today(), agenda:false, mzDate:'', mzTab:'day', mzRange:'week', mzFold:{}, mzType:'check', aCat:'all', aFrom:'', aTo:'', mFrom:'', mTo:'', mType:'all', mCat:'all', mQ:'', xType:'out'};
@@ -291,7 +293,7 @@ function normalizeData(d) {
   r.templates = Array.isArray(r.templates) ? r.templates : defaultTemplates();
   r.mz = normMz(r.mz);
   r.az = {n:(d.az && d.az.n && typeof d.az.n === 'object') ? d.az.n : {}, c:(d.az && Array.isArray(d.az.c)) ? d.az.c : []};
-  r.vault = {recs:(d.vault && Array.isArray(d.vault.recs)) ? d.vault.recs : []};
+  r.vault = {recs:(d.vault && Array.isArray(d.vault.recs)) ? d.vault.recs : []}; r.trash = Array.isArray(d.trash) ? d.trash : [];
   r._st = (d._st && typeof d._st === 'object') ? d._st : {}; r._gone = (d._gone && typeof d._gone === 'object') ? d._gone : {};
   return migrateCats(r);
 }
@@ -328,6 +330,7 @@ function flat(d) {
   Object.keys((d.az && d.az.n) || {}).forEach(k => { m['n:' + k] = J(d.az.n[k]); });
   ((d.az && d.az.c) || []).forEach(x => { if (x && x.id) m['u:' + x.id] = J(x); });
   ((d.vault && d.vault.recs) || []).forEach(x => { if (x && x.id) m['v:' + x.id] = J(x); });
+  (d.trash || []).forEach(x => { if (x && x.id) m['r:' + x.id] = J(x); });
   Object.keys(d.focusLog || {}).forEach(k => { m['f:' + k] = J(d.focusLog[k]); });
   Object.keys(d.settings || {}).forEach(k => { m['g:' + k] = J(d.settings[k]); });
   return m;
@@ -359,11 +362,11 @@ function mergeData(L, R) {
     if (x.p) { out[k] = f[k]; if (x.ts > 0) st[k] = x.ts; } else if (x.ts > 0) gone[k] = x.ts;
   });
   // إعادة البناء: نبدأ بترتيب النسخة المحلية ثم الجديد
-  const r = JSON.parse(JSON.stringify({...L, tasks:[], tx:[], templates:[], cats:[], focusLog:{}, settings:{}, az:{n:{}, c:[]}, vault:{recs:[]}, mz:{...L.mz, sections:[], days:{}, fired:{}, snz:{}}}));
+  const r = JSON.parse(JSON.stringify({...L, tasks:[], tx:[], templates:[], cats:[], focusLog:{}, settings:{}, az:{n:{}, c:[]}, vault:{recs:[]}, trash:[], mz:{...L.mz, sections:[], days:{}, fired:{}, snz:{}}}));
   const seen = new Set();
   const put = (k, arr) => { if (k in out && !seen.has(k)) { seen.add(k); arr.push(JSON.parse(out[k])); } };
-  const colsOf = (d, pre) => ({t:d.tasks, x:d.tx, p:d.templates || [], c:d.cats, s:(d.mz.sections || []), u:(d.az && d.az.c) || [], v:(d.vault && d.vault.recs) || []}[pre]);
-  [['t', r.tasks], ['x', r.tx], ['p', r.templates], ['c', r.cats], ['s', r.mz.sections], ['u', r.az.c], ['v', r.vault.recs]].forEach(([pre, arr]) => {
+  const colsOf = (d, pre) => ({t:d.tasks, x:d.tx, p:d.templates || [], c:d.cats, s:(d.mz.sections || []), u:(d.az && d.az.c) || [], v:(d.vault && d.vault.recs) || [], r:d.trash || []}[pre]);
+  [['t', r.tasks], ['x', r.tx], ['p', r.templates], ['c', r.cats], ['s', r.mz.sections], ['u', r.az.c], ['v', r.vault.recs], ['r', r.trash]].forEach(([pre, arr]) => {
     [L, R].forEach(d => colsOf(d, pre).forEach(x => { if (x && x.id) put(pre + ':' + x.id, arr); }));
   });
   keys.forEach(k => {
@@ -620,7 +623,28 @@ function parseSubItem(str) {
   return {t:str, d:false, time, doneAt:''};
 }
 function parseSubs(str, nlOnly) { return String(str || '').split(nlOnly ? /\n/ : /[,،\n]/).map(s => s.trim()).filter(Boolean).map(parseSubItem); }
-function addTask() {
+
+const ADD_IDS = ['nt', 'nc', 'nd', 'na', 'ns', 'nr', 'ntm', 'nrm'];
+function addSnap() { const o = {}; ADD_IDS.forEach(i => { const e = $('#' + i); if (e) o[i] = e.value; }); return o; }
+function openAdd(v) {
+  v = v || {};
+  openModal('➕ ' + t('مهمة جديدة'), `<div class="addm">
+    <input id="nt" placeholder="${t('اكتب المهمة... مثال: اجتماع الشغل')}" style="font-size:18px;min-height:52px" data-enter="addTask" autocomplete="off">
+    <div class="row r2"><div><div class="lbl">🗂️ ${t('الفئة')}</div><select id="nc"></select></div><div><div class="lbl">📅 ${t('التاريخ')}</div><input type="date" id="nd" value="${ui.date}"></div></div>
+    <div class="lbl">🚩 ${t('الأولوية')}</div><div class="pri" id="prio" style="margin-bottom:6px">${['h', 'm', 'l'].map(p => `<button data-a="prio" data-id="${p}" class="${ui.prio === p ? 'on' : ''}" title="${t(PR[p])}"><span class="pd p-${p}"></span></button>`).join('')}</div>
+    <div class="lbl">💰 ${t('المبلغ (اختياري)')}</div>
+    <div class="row"><input id="na" inputmode="decimal" placeholder="${t('المبلغ بالجنيه (اختياري)')}"><div class="seg" id="ntype">${[['none', 'بدون فلوس'], ['in', 'دخل'], ['out', 'مصروف']].map(([k, n]) => `<button data-a="ntype" data-id="${k}" class="${k !== 'none' ? k + ' ' : ''}${ui.ntype === k ? 'on' : ''}">${t(n)}</button>`).join('')}</div></div>
+    <div class="lbl">📋 ${t('قالب جاهز')}</div><div class="row"><select id="ntp">${tplOptions()}</select><button class="btn sec" data-a="tplSave">💾 ${t('حفظ كقالب')}</button></div>
+    <div class="lbl">☑️ ${t('المهام الفرعية')}</div><div class="row"><input id="ns" placeholder="${t('مهام فرعية - اكتبها مفصولة بفاصلة')}"></div>
+    <div class="row r2"><div><div class="lbl">🔁 ${t('التكرار')}</div><select id="nr">${Object.keys(RP).map(k => `<option value="${k}">${t(RP[k])}</option>`).join('')}</select></div><div><div class="lbl">⏰ ${t('وقت التنفيذ (اختياري)')}</div><input type="time" id="ntm"></div></div>
+    <div class="lbl">🔔 ${t('التنبيه')}</div><div class="row"><select id="nrm">${remOptions(null)}</select></div>
+    <div class="row" style="margin-top:12px"><button class="btn" data-a="addTask">${t('إضافة المهمة')}</button><button class="btn sec" data-a="addTask" data-id="more">${t('إضافة وأخرى')}</button></div></div>`);
+  fillCatSelect(); const d = $('#nd'); d.value = ui.date;
+  ADD_IDS.forEach(i => { if (v[i] !== undefined && $('#' + i)) $('#' + i).value = v[i]; });
+  if (!v.nt) setTimeout(() => { const n = $('#nt'); if (n) n.focus(); }, 60);
+}
+const workCatId = () => (S.cats.find(c => String(c.name).trim() === 'عمل') || S.cats.find(c => c.id === 'work') || S.cats[0]).id;
+function addTask(keep) {
   const title = $('#nt').value.trim(); if (!title) { $('#nt').focus(); return toast('اكتب المهمة الأول'); }
   const amount = Math.abs(parseFloat(latin($('#na').value))) || 0;
   const type = amount > 0 ? (ui.ntype === 'none' ? 'out' : ui.ntype) : 'none';
@@ -633,14 +657,15 @@ function addTask() {
   $('#nt').value = ''; $('#na').value = ''; $('#ns').value = ''; $('#ntm').value = ''; $('#nrm').value = ''; $('#ntp').value = '';
   if (ui.filter !== 'day' && ui.filter !== 'all') ui.filter = 'day';
   if (ui.filter === 'day' && date !== ui.date) { ui.date = date; syncDateInputs(); }
-  ensureRecurring(); refreshHome(); toast('تمت الإضافة');
+  ensureRecurring(); refreshHome();
+  if (keep) { toast('تمت الإضافة ✓ — أضف التالية'); const n = $('#nt'); if (n) n.focus(); } else { closeModal(); toast('تمت الإضافة'); }
 }
 function addSub(id) {
   const inp = $('#subin'); const v = inp.value.trim(); if (!v) return;
   const x = T(id); x.subs.push(parseSubItem(v)); if (x.done) setDone(x, false);
   save(); refreshHome(); setTimeout(() => { const i = $('#subin'); i && i.focus(); }, 30);
 }
-function delTask(id) { if (!confirm(t('تأكيد حذف المهمة؟'))) return; S.tasks = S.tasks.filter(x => x.id !== id); save(); refreshHome(); toast('تم الحذف'); }
+function delTask(id) { if (!confirm(t('تأكيد حذف المهمة؟'))) return; const dx = S.tasks.find(x => x.id === id); if (dx) trashAdd('task', dx, dx.title); S.tasks = S.tasks.filter(x => x.id !== id); save(); refreshHome(); toast('تم الحذف'); }
 function moveTask(id, date) { const x = T(id); x.date = date; save(); refreshHome(); toast('تم النقل'); }
 
 function taskHTML(x) {
@@ -756,7 +781,7 @@ function txSave(id) {
   if (id) Object.assign(S.tx.find(y => y.id === id), o); else S.tx.push({id:uid(), created:Date.now(), ...o});
   save(); closeModal(); renderMoneyPage(); toast('تم الحفظ');
 }
-function txDel(id) { if (!confirm(LANG === 'en' ? 'Delete this entry?' : 'حذف المعاملة دي؟')) return; S.tx = S.tx.filter(y => y.id !== id); save(); renderMoneyPage(); toast('تم الحذف'); }
+function txDel(id) { if (!confirm(LANG === 'en' ? 'Delete this entry?' : 'حذف المعاملة دي؟')) return; const dx = S.tx.find(y => y.id === id); if (dx) trashAdd('tx', dx, dx.title + ' — ' + dx.amount); S.tx = S.tx.filter(y => y.id !== id); save(); renderMoneyPage(); toast('تم الحذف'); }
 const txSorted = st => st.tx.slice().sort((a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || '') || (a.created || 0) - (b.created || 0));
 function txCSV(st) {
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"'; let run = 0;
@@ -861,7 +886,7 @@ function refreshHome(id) { if (ui.page !== 'home') return; keepScroll(() => { re
 function fillCatSelect() {
   const s = $('#nc'); if (!s) return; const cur = s.value;
   s.innerHTML = S.cats.map(c => `<option value="${c.id}">${esc(catName(c.id))}</option>`).join('');
-  s.value = S.cats.some(c => c.id === cur) ? cur : (ui.cat !== 'all' && cat(ui.cat) ? ui.cat : S.cats[0].id);
+  s.value = S.cats.some(c => c.id === cur) ? cur : workCatId();
 }
 function setDate(d) { ui.date = d; syncDateInputs(); refreshHome(); }
 function homePage() {
@@ -869,15 +894,7 @@ function homePage() {
   <div class="card datebar" id="datebar" style="position:relative"></div>
   <div class="cats" id="cats"></div>
   <div class="card" id="prog"></div>
-  <div class="card">
-    <input id="nt" placeholder="${t('اكتب المهمة... مثال: اجتماع الشغل')}" style="font-size:18px;min-height:52px" data-enter="addTask">
-    <div class="row"><select id="nc"></select><input type="date" id="nd" value="${ui.date}"><div class="pri" id="prio">${['h', 'm', 'l'].map(p => `<button data-a="prio" data-id="${p}" class="${ui.prio === p ? 'on' : ''}" title="${t(PR[p])}"><span class="pd p-${p}"></span></button>`).join('')}</div></div>
-    <div class="row"><input id="na" inputmode="decimal" placeholder="${t('المبلغ بالجنيه (اختياري)')}"><div class="seg" id="ntype"><button data-a="ntype" data-id="none" class="${ui.ntype === 'none' ? 'on' : ''}">${t('بدون فلوس')}</button><button data-a="ntype" data-id="in" class="in ${ui.ntype === 'in' ? 'on in' : ''}">${t('دخل +')}</button><button data-a="ntype" data-id="out" class="out ${ui.ntype === 'out' ? 'on out' : ''}">${t('مصروف -')}</button></div></div>
-    <div class="row"><select id="ntp">${tplOptions()}</select><button class="btn sec" data-a="tplSave">💾 ${t('حفظ كقالب')}</button></div>
-    <div class="row"><input id="ns" placeholder="${t('مهام فرعية - اكتبها مفصولة بفاصلة')}"><select id="nr">${Object.keys(RP).map(k => `<option value="${k}">${t('التكرار')}: ${t(RP[k])}</option>`).join('')}</select></div>
-    <div class="row"><div><div class="lbl">⏰ ${t('وقت التنفيذ (اختياري)')}</div><input type="time" id="ntm"></div><div><div class="lbl">🔔 ${t('التنبيه')}</div><select id="nrm">${remOptions(null)}</select></div></div>
-    <div class="row"><button class="btn" data-a="addTask">${t('إضافة المهمة')}</button></div>
-  </div>
+  <button class="btn" data-a="addOpen" style="margin-bottom:12px;font-size:17px;min-height:52px">➕ ${t('مهمة جديدة')}</button>
   <input id="sq" placeholder="${t('🔍 ابحث في مهامك...')}" value="${esc(ui.q)}">
   <div class="filters">${[['day', 'اليوم'], ['all', 'الكل'], ['pending', 'المعلقة'], ['done', 'المكتملة'], ['future', 'المستقبلية']].map(f => `<button data-a="filter" data-filter="${f[0]}" data-id="${f[0]}">${t(f[1])}</button>`).join('')}<button data-a="agenda" id="agBtn" class="${ui.agenda ? 'on' : ''}">🕒 ${t('أجندة')}</button></div>
   <div id="list" style="margin-top:10px"></div>
@@ -1180,12 +1197,12 @@ function tplDo(id) {
   if (!subs.length) { $('#tl').focus(); return toast('اكتب مهمة فرعية واحدة على الأقل'); }
   if (!S.templates) S.templates = [];
   if (id) { const x = S.templates.find(q => q.id === id); x.name = name; x.subs = subs; } else S.templates.push({id:'t_' + uid(), name, subs});
-  save(); closeModal(); if (ui.page === 'settings') settingsPage(); else fillTplSelect(); toast('تم حفظ القالب');
+  save(); closeModal(); const k = ui.addKeep; ui.addKeep = null; if (ui.page === 'settings') settingsPage(); else if (k) openAdd(k); toast('تم حفظ القالب');
 }
 function tplFromForm() {
   const subs = parseSubs($('#ns').value).map(s => s.t + (s.time ? ' ' + s.time : ''));
   if (!subs.length) { $('#ns').focus(); return toast('اكتب المهام الفرعية الأول عشان تحفظها كقالب'); }
-  tplModal(null, {name:$('#nt').value.trim(), subs});
+  ui.addKeep = addSnap(); tplModal(null, {name:$('#nt').value.trim(), subs});
 }
 
 /* ============ تألق ============ */
@@ -1235,15 +1252,15 @@ function mzMerge(src) {
 
 /* ---- الصفحة ---- */
 function mizanPage() {
-  if (!ui.mzDate) ui.mzDate = addDays(today(), -1);
+  if (!ui.mzDate) ui.mzDate = today();
   $('#page').innerHTML = `<div class="card datebar" id="mzbar" style="position:relative"></div><div class="seg" id="mztabs" style="margin-bottom:12px;background:var(--card)"></div><button class="btn sec" data-a="azOpen" data-id="free" style="margin-bottom:12px">📿 ${t('السبحة والأذكار المطلقة')}</button><div id="mzbody"></div>`;
   renderMizan();
 }
 function renderMizan() {
   if (!$('#mzbody')) return;
   const d = ui.mzDate, en = LANG === 'en', an = ui.mzTab === 'an';
-  $('#mzbar').innerHTML = `<button class="ib" data-a="mzPrev">${en ? '←' : '→'}</button><div class="dtxt">${an ? (ui.mzRange === 'week' ? fmtShort(addDays(d, -6)) + ' – ' + fmtShort(d) : fmtMonth(d)) : fmtDate(d)}</div><button class="ib" data-a="mzNext">${en ? '→' : '←'}</button>
-    <button class="chip ${d === today() ? 'run' : ''}" data-a="mzToday">${t('اليوم')}</button><button class="ib" data-a="mzPick">📅</button><input type="date" id="mzdp" value="${d}" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">`;
+  $('#mzbar').innerHTML = `<button class="ib" data-a="mzPrev">${en ? '←' : '→'}</button><div class="dtxt" ${an ? '' : 'data-a="mzToday" title="' + t('اليوم') + '"'}>${an ? (ui.mzRange === 'week' ? fmtShort(addDays(d, -6)) + ' – ' + fmtShort(d) : fmtMonth(d)) : fmtDate(d)}</div><button class="ib" data-a="mzNext">${en ? '→' : '←'}</button>
+    <button class="ib" data-a="mzPick">📅</button><input type="date" id="mzdp" value="${d}" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">`;
   $('#mztabs').innerHTML = [['day', '✅ ' + t('تقييم اليوم')], ['an', '📈 ' + t('التحليل')]].map(([k, n]) => `<button data-a="mzTab" data-id="${k}" class="${ui.mzTab === k ? 'on' : ''}">${n}</button>`).join('');
   $('#mzbody').innerHTML = an ? mzAnalysisHTML() : mzDayHTML();
 }
@@ -1478,6 +1495,7 @@ function settingsPage() {
     <div class="lbl">${t('حساب الفلوس')}</div><div class="seg"><button data-a="moneyMode" data-id="all" class="${s.moneyMode === 'all' ? 'on' : ''}">${t('كل المهام')}</button><button data-a="moneyMode" data-id="done" class="${s.moneyMode === 'done' ? 'on' : ''}">${t('المكتملة فقط')}</button></div></div>
   <div class="card"><div class="sect">${t('الفئات')}</div>${S.cats.map(c => `<div class="set"><span><i class="dot" style="background:${c.color}"></i> ${esc(catName(c.id))}</span>${c.id.startsWith('c_') ? `<button data-a="delCat" data-id="${c.id}">🗑️</button>` : ''}</div>`).join('')}<button class="btn sec" data-a="addCat">+ ${t('فئة جديدة')}</button></div>
   <div class="card"><div class="sect">${t('النسخ الاحتياطي')}</div><div class="row"><button class="btn sec" data-a="expJson">💾 ${t('تصدير JSON')}</button><button class="btn sec" data-a="expAllCsv">📊 ${t('تصدير Excel')}</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn sec" data-a="snapOpen">🛟 ${t('النسخ التلقائية')} (${snapList().length})</button><button class="btn sec" data-a="trOpen">🗑️ ${t('سلة المحذوفات')} (${S.trash.length})</button></div>${s.lastBackup ? `<div class="azs2" style="border:0;margin:6px 0 0;padding:0">${t('آخر تصدير')}: <bdi dir="ltr">${s.lastBackup}</bdi></div>` : ''}
     <div class="row"><button class="btn" data-a="importPick">📥 ${t('استيراد من ملف')}</button><input type="file" id="imf" accept=".json,.csv,.txt,.xlsx,.xls" hidden></div></div>
   <div class="card"><div class="sect">${t('عن التطبيق')}</div><p style="margin:0"><b>${t('منجز')}</b> - ${t('برنامج منجز بواسطة شريف رمضان')}</p><p style="color:var(--mut);margin:4px 0 10px">${t('رقم النسخة')}: ${VERSION}</p>
     <div class="row"><button class="btn sec" data-a="privacy">${t('سياسة الخصوصية')}</button><button class="btn sec" data-a="rate">⭐ ${t('قيّم التطبيق')}</button><button class="btn sec" data-a="install" id="inst2" ${deferredInstall ? '' : 'hidden'}>⬇️ ${t('تثبيت التطبيق')}</button></div></div>`;
@@ -1508,11 +1526,68 @@ function showPage(p) {
 function refreshAll() { showPage(ui.page); }
 function startApp() {
   LANG = S.settings.lang || 'ar'; savePrefs(); ensureRecurring(); shell(); checkReminders(); if (!remTimer) remTimer = setInterval(() => { checkReminders(); if (ui.agenda && ui.page === 'home' && ui.date === today() && !document.hidden) renderList(); }, 15000);
+  snapDaily(); trashPurge(); setTimeout(backupNag, 2500);
   if (S.settings.pin) showLock();
   if (FIREBASE_CONFIG && session.mode === 'google') loadFirebase().then(() => cloudSync()).catch(() => {});
 }
 
 /* ============ الأحداث ============ */
+
+/* ============ سلة المحذوفات + نسخ احتياطية تلقائية + تذكير ============ */
+const daysBetween = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5);
+function trashAdd(kind, data, title) { if (!S.trash) S.trash = []; S.trash.unshift({id:uid(), kind, data:JSON.parse(JSON.stringify(data)), title:String(title || ''), at:Date.now()}); if (S.trash.length > 200) S.trash.length = 200; }
+function trashPurge() { const lim = Date.now() - 30 * 864e5, n = S.trash.length; S.trash = S.trash.filter(x => x.at >= lim); if (S.trash.length !== n) save(); }
+const TR_ICON = {task:'✅', tx:'💰', vault:'🏦'};
+function trashModal() {
+  const L = S.trash;
+  openModal('🗑️ ' + t('سلة المحذوفات') + ' (' + L.length + ')', `<p class="mut" style="margin-top:0">${t('تُحذف نهائيًا تلقائيًا بعد 30 يومًا.')}</p>` + (L.length ? L.map(x => `<div class="vtr"><div class="vti"><span class="vtic">${TR_ICON[x.kind] || '▫️'}</span><div><b>${esc(x.title || '—')}</b><small><bdi dir="ltr">${new Date(x.at).toLocaleString('en-GB', {dateStyle:'short', timeStyle:'short'})}</bdi></small></div></div><div class="vta"><button class="btn inl" data-a="trRestore" data-id="${x.id}">↩️ ${t('استرجاع')}</button><button class="btn inl" data-a="trDel" data-id="${x.id}">✕</button></div></div>`).join('') + `<button class="btn sec" data-a="trEmpty" style="margin-top:10px">${t('إفراغ السلة')}</button>` : `<p class="mut">${t('السلة فارغة.')}</p>`));
+}
+function trashRestore(id) {
+  const x = S.trash.find(y => y.id === id); if (!x) return;
+  if (x.kind === 'task') { if (!S.tasks.some(y => y.id === x.data.id)) S.tasks.push(x.data); }
+  else if (x.kind === 'tx') { if (!S.tx.some(y => y.id === x.data.id)) S.tx.push(x.data); }
+  else if (x.kind === 'vault') { if (!S.vault.recs.some(y => y.id === x.data.id)) S.vault.recs.unshift(x.data); }
+  S.trash = S.trash.filter(y => y.id !== id); save(); trashModal(); toast('تم الاسترجاع'); if (ui.page === 'home') refreshHome(); else if (ui.page === 'money') moneyPage();
+}
+const snapKey = () => 'munjez_snaps_' + dataKey();
+function snapList() { try { return JSON.parse(localStorage.getItem(snapKey())) || []; } catch (e) { return []; } }
+function snapPut(label, force) {
+  try {
+    const L = snapList(), c = JSON.parse(JSON.stringify(S)); delete c._st; delete c._gone; const j = JSON.stringify(c);
+    if (j.length > 900000) return; if (!force && L.some(x => x.d === label)) return;
+    L.unshift({d:label, at:Date.now(), n:S.tasks.length + S.tx.length, json:j}); while (L.length > 6) L.pop();
+    localStorage.setItem(snapKey(), JSON.stringify(L));
+  } catch (e) { /* مساحة ممتلئة */ }
+}
+const snapDaily = () => snapPut(today());
+function snapModal() {
+  const L = snapList();
+  openModal('🛟 ' + t('النسخ التلقائية'), `<p class="mut" style="margin-top:0">${t('يحفظ التطبيق نسخة يوميًا على هذا الجهاز (آخر 6). الاسترجاع يستبدل بيانات حسابك الحالية بالنسخة المختارة، ويحفظ نسخة قبل الاسترجاع.')}</p>` + (L.length ? L.map((x, i) => `<div class="vtr"><div class="vti"><span class="vtic">🛟</span><div><b><bdi dir="ltr">${esc(x.d)}</bdi></b><small>${x.n} ${t('عنصر')} • ${Math.round(x.json.length / 1024)} KB</small></div></div><div class="vta"><button class="btn inl" data-a="snapRestore" data-id="${i}">↩️ ${t('استرجاع')}</button></div></div>`).join('') : `<p class="mut">${t('لا توجد نسخ بعد.')}</p>`));
+}
+function snapRestore(i) {
+  const x = snapList()[+i]; if (!x) return;
+  if (!confirm(t('استرجاع نسخة') + ' ' + x.d + '؟ ' + t('ستستبدل البيانات الحالية.'))) return;
+  snapPut('قبل الاسترجاع ' + new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}), true);
+  const old = SNAP, now = Date.now(); S = normalizeData(JSON.parse(x.json)); S.updated = now;
+  const cur = flat(S); S._st = {}; S._gone = {}; for (const k in cur) S._st[k] = now; for (const k in old) if (!(k in cur)) S._gone[k] = now; SNAP = cur;
+  save(); closeModal(); shell(); toast('تم الاسترجاع');
+}
+function backupNag() {
+  const st = S.settings, td = today();
+  if (!st.bkFirst) { st.bkFirst = td; save(); return; }
+  const last = st.lastBackup || st.bkFirst;
+  if (daysBetween(last, td) < 7 || (st.bkSnooze && st.bkSnooze > td) || !$('#modal').hidden) return;
+  openModal('💾 ' + t('نسخة احتياطية'), `<p>${t('مرّ أكثر من أسبوع على آخر نسخة احتياطية. تصدير ملف JSON يحمي بياناتك من أي مشكلة.')}</p><div class="row"><button class="btn" data-a="bkNow">${t('تصدير الآن')}</button><button class="btn sec" data-a="bkLater">${t('ذكّرني بعد يومين')}</button></div>`);
+}
+function bkExport() { download('munjez-backup-' + today() + '.json', JSON.stringify({app:'munjez', version:VERSION, exported:new Date().toISOString(), ...S}, null, 1), 'application/json'); S.settings.lastBackup = today(); save(); }
+// ===== قفل جرد الخزينة بالرقم السري =====
+function vtGate(cb) {
+  if (!S.settings.pin) return cb();
+  openModal('🔒 ' + t('جرد الخزينة'), `<p>${t('أدخل الرقم السري')}</p><input id="vtpin" type="password" inputmode="numeric" maxlength="4" style="text-align:center;font-size:24px;letter-spacing:8px" autocomplete="off"><div class="row" style="margin-top:10px"><button class="btn" data-a="vtPinOk">${t('فتح')}</button></div>`);
+  window.__vtCb = cb; setTimeout(() => { const i = $('#vtpin'); if (i) i.focus(); }, 60);
+}
+async function vtPinOk() { const v = ($('#vtpin') || {}).value || ''; if (await hashPin(latin(v)) === S.settings.pin) { const cb = window.__vtCb; window.__vtCb = null; closeModal(); cb && cb(); } else { toast('رقم سري خطأ'); const i = $('#vtpin'); if (i) { i.value = ''; i.focus(); } } }
+
 /* ============ جرد الخزينة (خاص: لا يظهر إلا بعد تفعيله بملف الإعداد الخاص) ============ */
 const VT_DEF = {org:'', dept:'', unit:'الخزينة', resp:'', txCat:'all', denoms:[200, 100, 50, 20, 10, 5, 1],
   sign:[{role:'أمين الخزينة', name:''}, {role:'راجع الحسابات', name:''}, {role:'يعتمد، المدير المالي', name:''}],
@@ -1565,7 +1640,8 @@ function vtRender() {
     <div class="row r2"><div><div class="lbl">${t('التاريخ')}</div><input type="date" data-vk="date" value="${d.date}"></div><div><div class="lbl">${t('التوقيت')}</div><input type="time" data-vk="time" value="${d.time}"></div></div></div>
    <div class="vt3">
     <div class="card"><div class="lbl">1️⃣ ${t('رصيد الخزينة على السيستم')}</div><input inputmode="decimal" data-vk="sys" placeholder="0.00" value="${esc(d.sys)}" class="vtbig">
-      <button class="btn sec" data-vt="fetch" style="margin-top:8px">🔗 ${t('اجلب من المعاملات')} (<bdi dir="ltr">${money(fetched)}</bdi>)</button></div>
+      <button class="btn sec" data-vt="fetch" style="margin-top:8px">🔗 ${t('اجلب من المعاملات')} (<bdi dir="ltr">${money(fetched)}</bdi>)</button>
+      <div class="azs2" style="border:0;margin:8px 0 0;padding:0">ℹ️ ${t('هذا رصيد كل معاملات منجز من البداية حتى')} <bdi dir="ltr">${d.date}</bdi>${d.date !== today() ? ` — ${t('وحتى اليوم')}: <b><bdi dir="ltr">${money(vtTxBal(today(), cfg.txCat))}</bdi></b>` : ''}. ${t('أما رصيد صفحة المعاملات فهو للفترة المعروضة فقط.')}</div></div>
     <div class="card"><div class="lbl">2️⃣ ${t('إجمالي الأرصدة الفعلية')}</div><div class="vtv" id="vtAct">${mh(c.act)} <small>${t('ج.م')}</small></div></div>
     <div class="card"><div class="lbl">3️⃣ ${t('نتيجة المطابقة (الفرق)')}</div><div class="vtv" id="vtDiff">${c.has ? mh(c.diff) + ' <small>' + t('ج.م') + '</small>' : '—'}</div><span id="vtBadge" class="vtb ${c.st[0]}">${c.st[2]} ${t(c.st[1])}</span></div>
    </div>
@@ -1626,16 +1702,18 @@ function vtDenOk() {
 }
 function vtReportHTML(r) {
   const rtl = LANG !== 'en', num = n => `<bdi dir="ltr">${money(n)}</bdi>`, cf = r.cfg || vtCfg(), has = r.sys !== null && r.sys !== undefined;
+  const nrow = r.items.length + r.extra.length + Object.keys(r.den || {}).length, fs = nrow > 18 ? 9 : nrow > 13 ? 10 : 11, pd = nrow > 18 ? 2 : nrow > 13 ? 3 : 4;
   const rows = [...r.items, ...r.extra].map((x, i) => `<tr><td>${i + 1}</td><td><b>${esc(x.name)}</b></td><td class="m">${esc(x.hint || x.note || '')}</td><td>${num(x.amt)} ${t('ج.م')}</td></tr>`).join('');
   const dn = Object.entries(r.den || {}).sort((a, b) => b[0] - a[0]);
   const res = !has ? t('لم يُدخل رصيد السيستم') : r.diff === 0 ? '✅ ' + t('نتيجة الجرد: مطابقة تامة بدون فروق') : r.diff < 0 ? '🔻 ' + t('نتيجة الجرد: عجز بقيمة') + ' ' + num(-r.diff) + ' ' + t('ج.م') : '🔺 ' + t('نتيجة الجرد: زيادة بقيمة') + ' ' + num(r.diff) + ' ' + t('ج.م');
   const cls = !has ? 'w' : r.diff === 0 ? 'o' : 'b';
   return `<!DOCTYPE html><html lang="${LANG}" dir="${rtl ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${esc(r.no)}</title><style>
-  @page{size:A5;margin:9mm}*{box-sizing:border-box}body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;color:#111;font-size:11px;margin:0;padding:14px}
+  @page{size:A5;margin:9mm}*{box-sizing:border-box}body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;color:#111;font-size:${fs}px;margin:0;padding:14px}
+  table,tr,.box,.sg,.tot{break-inside:avoid;page-break-inside:avoid}
   .hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:10px}.hd h1{margin:0;font-size:17px}.hd p{margin:2px 0;color:#444}
   .tag{border:1.5px solid #111;border-radius:6px;padding:4px 8px;font-weight:700;font-size:11px;display:inline-block;margin-bottom:6px}
   .info{display:flex;justify-content:space-between;background:#f3f4f6;border:1px solid #d1d5db;border-radius:6px;padding:6px 8px;margin-bottom:10px}
-  h3{font-size:12px;margin:10px 0 4px}table{width:100%;border-collapse:collapse}th{background:#e5e7eb;text-align:${rtl ? 'right' : 'left'};padding:4px 6px;border:1px solid #9ca3af}td{padding:4px 6px;border:1px solid #d1d5db}td.m{color:#555;font-size:10px}
+  h3{font-size:12px;margin:10px 0 4px}table{width:100%;border-collapse:collapse}th{background:#e5e7eb;text-align:${rtl ? 'right' : 'left'};padding:${pd}px 6px;border:1px solid #9ca3af}td{padding:${pd}px 6px;border:1px solid #d1d5db}td.m{color:#555;font-size:10px}
   .tot{display:flex;justify-content:space-between;background:#f3f4f6;border:1px solid #9ca3af;border-top:2px solid #111;padding:5px 8px;font-weight:700;margin-bottom:8px}
   .box{border:1px solid #9ca3af;border-radius:6px;padding:6px 8px}.box div{display:flex;justify-content:space-between;padding:3px 0}.box .res{display:block;text-align:center;font-weight:700;padding:6px;margin-top:4px;border-radius:5px}.res.o{background:#dcfce7;color:#166534}.res.b{background:#fee2e2;color:#991b1b}.res.w{background:#fef3c7;color:#92400e}
   .sg{display:flex;justify-content:space-between;margin-top:34px;text-align:center}.sg div{width:30%;border-top:1px dashed #6b7280;padding-top:4px;font-size:10px}.sg b{display:block;font-size:11px}small{color:#555}
@@ -1688,7 +1766,7 @@ function vtCfgOk() {
 }
 
 const H = {
-  page:id => showPage(id),
+  page:id => { if (id === 'mizan') { ui.mzDate = today(); ui.mzTab = 'day'; } showPage(id); },
   mzTab:id => { ui.mzTab = id; renderMizan(); },
   mzRange:id => { ui.mzRange = id; renderMizan(); },
   mzPrev:() => { ui.mzDate = ui.mzTab === 'an' ? (ui.mzRange === 'week' ? addDays(ui.mzDate, -7) : addMonths(ui.mzDate, -1)) : addDays(ui.mzDate, -1); renderMizan(); },
@@ -1754,8 +1832,8 @@ const H = {
   filter:id => { ui.filter = id; ui.agenda = false; try { localStorage.setItem('munjez_agenda', ''); } catch (e) {} refreshHome(); },
   toggle:id => toggleTask(id), subToggle:(id, el) => toggleSub(id, +el.dataset.i),
   subDel:(id, el) => { const x = T(id); x.subs.splice(+el.dataset.i, 1); syncDone(x); save(); refreshHome(); },
-  vtOpen:() => vtOpen(), vtPrevId:id => { const r = S.vault.recs.find(x => x.id === id); if (r) vtPreview(r); }, vtPrint:() => { if (vtLast) printHTML(vtLast); }, vtFix:id => vtFix(id), vtDenOk:() => vtDenOk(), vtCsv:() => vtCsv(), vtCfgOk:() => vtCfgOk(),
-  vtDelRec:id => { if (!confirm(t('حذف هذا المحضر من السجل؟'))) return; S.vault.recs = S.vault.recs.filter(x => x.id !== id); save(); vtHist(); },
+  vtOpen:() => vtGate(vtOpen), vtPrevId:id => { const r = S.vault.recs.find(x => x.id === id); if (r) vtPreview(r); }, vtPrint:() => { if (vtLast) printHTML(vtLast); }, vtFix:id => vtFix(id), vtDenOk:() => vtDenOk(), vtCsv:() => vtCsv(), vtCfgOk:() => vtCfgOk(),
+  vtDelRec:id => { if (!confirm(t('حذف هذا المحضر من السجل؟'))) return; const dx = S.vault.recs.find(x => x.id === id); if (dx) trashAdd('vault', dx, dx.no + ' — ' + dx.date); S.vault.recs = S.vault.recs.filter(x => x.id !== id); save(); vtHist(); },
   openSub:id => { ui.openSub = id; renderList(); const i = $('#subin'); if (i) i.focus(); }, addSub:id => addSub(id),
   tmr:id => moveTask(id, addDays(T(id).date, 1)), toToday:id => moveTask(id, today()),
   del:id => delTask(id), edit:id => editModal(id), saveEdit:id => saveEdit(id),
@@ -1764,12 +1842,14 @@ const H = {
   focusReset:() => focusReset(),
   prio:id => { ui.prio = id; document.querySelectorAll('#prio button').forEach(b => b.classList.toggle('on', b.dataset.id === id)); },
   ntype:id => { ui.ntype = id; document.querySelectorAll('#ntype button').forEach(b => { const on = b.dataset.id === id; b.classList.toggle('on', on); }); },
-  addTask:() => addTask(),
+  addTask:id => addTask(id === 'more'), addOpen:() => openAdd(),
   chart:() => { ui.chart = !ui.chart; if (ui.page === 'money') renderMoneyPage(); else renderMoney(); },
   calPrev:() => { ui.calMonth = addMonths(ui.calMonth.slice(0, 8) + '01', -1); achPage(); }, calNext:() => { ui.calMonth = addMonths(ui.calMonth.slice(0, 8) + '01', 1); achPage(); },
   calDay:id => { ui.filter = 'day'; ui.cat = 'all'; ui.date = id; showPage('home'); },
   expPdf:() => expPdf(), expCsv:() => expCsv(false), expAllCsv:() => expCsv(true),
-  expJson:() => download('munjez-backup-' + today() + '.json', JSON.stringify({app:'munjez', version:VERSION, exported:new Date().toISOString(), ...S}, null, 1), 'application/json'),
+  expJson:() => bkExport(), bkNow:() => { bkExport(); closeModal(); }, bkLater:() => { S.settings.bkSnooze = addDays(today(), 2); save(); closeModal(); },
+  snapOpen:() => snapModal(), snapRestore:id => snapRestore(id), trOpen:() => trashModal(), trRestore:id => trashRestore(id),
+  trDel:id => { S.trash = S.trash.filter(x => x.id !== id); save(); trashModal(); }, trEmpty:() => { if (!confirm(t('إفراغ السلة نهائيًا؟'))) return; S.trash = []; save(); trashModal(); }, vtPinOk:() => vtPinOk(),
   importPick:() => $('#imf').click(),
   doImport:() => { const r = mergeImport(pendingImport); pendingImport = null; closeModal(); refreshAll(); toast(`${t('تم استيراد')} ${r.added}`); },
   moneyMode:id => { S.settings.moneyMode = id; save(); settingsPage(); },
