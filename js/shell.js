@@ -16,7 +16,7 @@ function showPage(p) {
 }
 function refreshAll() { showPage(ui.page); }
 function startApp() {
-  LANG = S.settings.lang || 'ar'; savePrefs(); ensureRecurring(); const mvd = rollover(); shell(); checkReminders(); if (mvd.length) setTimeout(() => rollModal(mvd), 800); if (!remTimer) remTimer = setInterval(() => { checkReminders(); if (ui.agenda && ui.page === 'home' && ui.date === today() && !document.hidden) renderList(); }, 15000);
+  LANG = S.settings.lang || 'ar'; savePrefs(); ensureRecurring(); const mvd = rollover(); shell(); checkReminders(); if (mvd.length) setTimeout(() => rollModal(mvd), 800); pushQueue(); if (!remTimer) remTimer = setInterval(() => { checkReminders(); if (ui.agenda && ui.page === 'home' && ui.date === today() && !document.hidden) renderList(); }, 15000);
   snapDaily(); trashPurge(); setTimeout(backupNag, 2500);
   if (S.settings.pin) showLock();
   if (FIREBASE_CONFIG && session.mode === 'google') loadFirebase().then(() => cloudSync()).catch(() => {});
@@ -302,6 +302,7 @@ const H = {
   subTimeClear:(id, el) => { T(id).subs[+el.dataset.i].time = ''; save(); closeModal(); refreshHome(); },
   remSnooze:(id, el) => { const x = T(id); x.reminded = false; x.snooze = Date.now() + 10 * 60000; save(); el.closest('.hl').remove(); if (!$('#modal .hl')) closeModal(); },
   remDone:(id, el) => { const x = T(id); if (x && !x.done) { setDone(x, true); x.subs.forEach(s => { if (!s.d) { s.d = true; s.doneAt = nowHM(); } }); save(); refreshCurrent(); } el.closest('.hl').remove(); if (!$('#modal .hl')) closeModal(); },
+  pushOn:() => pushEnable(($('#pushUrl') || {}).value), pushOff:() => pushDisable(), pushTest:() => pushTest(),
   notifEnable:() => { if (!('Notification' in window)) return toast('غير مدعوم في المتصفح ده'); Notification.requestPermission().then(() => settingsPage()); },
   notifTest:() => { sysNotify('🔔 ' + t('منجز'), t('ده تنبيه تجريبي'), 'test'); beep(); toast('تم إرسال تنبيه تجريبي'); },
   themeToggle:() => { const dark = document.documentElement.dataset.theme === 'dark'; S.settings.theme = dark ? 'light' : 'dark'; save(); savePrefs(); applyTheme(); },

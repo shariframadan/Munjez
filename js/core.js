@@ -1,6 +1,6 @@
 'use strict';
 /* ============ إعدادات عامة ============ */
-const VERSION = '2.8.0';
+const VERSION = '2.9.0';
 // للمزامنة بحساب جوجل: ضع إعدادات Firebase هنا (الخطوات في الشرح المرفق). لو فاضي يشتغل التطبيق بوضع الضيف/الأوفلاين.
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCeqya2DH8tj9wsvbtfa3kpfTbiB8Es_CE",
@@ -202,6 +202,7 @@ function save() {
   S.updated = Date.now();
   try { localStorage.setItem(dataKey(), JSON.stringify(S)); } catch (e) { toast('⚠️ المساحة ممتلئة'); }
   const s = $('#saved'); if (s) { s.classList.add('on'); clearTimeout(savedTimer); savedTimer = setTimeout(() => s.classList.remove('on'), 1400); }
+  if (typeof pushQueue === 'function') pushQueue();
   if (session && session.mode === 'google' && fb.ready) { clearTimeout(pushTimer); pushTimer = setTimeout(cloudSync, 1500); }
 }
 function toast(msg) {

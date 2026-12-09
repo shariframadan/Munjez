@@ -160,5 +160,5 @@ document.addEventListener('change', e => {
   else if (el.dataset.change === 'catBudget') { const v = Math.abs(parseFloat(latin(el.value))) || 0; if (v) S.settings.catBudgets[el.dataset.id] = v; else delete S.settings.catBudgets[el.dataset.id]; save(); }
 });
 addEventListener('pagehide', () => { if (S && fb.ready) cloudSync(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && S && fb.ready) { clearTimeout(pushTimer); cloudSync(); } if (!document.hidden && S) { ensureRecurring(); const mvd = rollover(); if (mvd.length && ui.page === 'home') setTimeout(() => rollModal(mvd), 300); focusUI(); if (ui.page === 'home') refreshHome(); if (fb.ready) cloudSync(); checkReminders(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && S && fb.ready) { clearTimeout(pushTimer); cloudSync(); } if (!document.hidden && S) { pushQueue(); ensureRecurring(); const mvd = rollover(); if (mvd.length && ui.page === 'home') setTimeout(() => rollModal(mvd), 300); focusUI(); if (ui.page === 'home') refreshHome(); if (fb.ready) cloudSync(); checkReminders(); } });
 
