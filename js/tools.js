@@ -415,13 +415,14 @@ function fireReminder(x) {
   dueQ.push(x.id); beep(); try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) {}
 }
 function checkReminders() {
-  if (!S) return; const now = Date.now(); let ch = false;
+  if (!S) return; const now = Date.now(); let ch = false; stamp();
   S.tasks.forEach(x => {
     if (x.done || x.reminded) return;
     const at = remindAt(x); if (at == null || at > now) return;
     ch = true; if (now - at > 24 * 3600 * 1000) { x.reminded = true; return; }
     fireReminder(x);
   });
+  quietEnd();
   mzCheckReminders();
   if (ch) save();
   showDue();

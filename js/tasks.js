@@ -89,7 +89,7 @@ function moveTask(id, date) { const x = T(id); x.date = date; delete x.mvFrom; s
 /* ============ نقل المهام غير المنتهية لليوم تلقائيًا ============ */
 function rollover() {
   if (S.settings.rollover === false) return [];
-  const td = today(), lim = addDays(td, -14), moved = [], now = Date.now();
+  const td = today(), lim = addDays(td, -14), moved = [], now = Date.now(); stamp();
   S.tasks.forEach(x => {
     if (x.done || !x.date || x.date >= td) return;
     if (x.date < lim && !x.mvFrom) return;                       // لا نُغرق اليوم بمهام قديمة جدًا
@@ -99,7 +99,7 @@ function rollover() {
     const ra = remindAt(x); x.reminded = ra !== null && ra <= now;  // لا تنبيه بأثر رجعي
     moved.push(x.id);
   });
-  if (moved.length) save();
+  if (moved.length) { quietEnd(); save(); }
   return moved;
 }
 function rollModal(ids) {

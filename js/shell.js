@@ -18,6 +18,10 @@ function refreshAll() { showPage(ui.page); }
 function startApp() {
   LANG = S.settings.lang || 'ar'; savePrefs(); ensureRecurring(); const mvd = rollover(); shell(); checkReminders(); if (mvd.length) setTimeout(() => rollModal(mvd), 800); pushQueue(); if (!remTimer) remTimer = setInterval(() => { checkReminders(); if (ui.agenda && ui.page === 'home' && ui.date === today() && !document.hidden) renderList(); }, 15000);
   snapDaily(); trashPurge(); setTimeout(backupNag, 2500);
+  if (!window.__syncPoll) {
+    const poll = () => { if (document.hidden || !S || !session || session.mode !== 'google' || !FIREBASE_CONFIG) return; (fb.ready ? Promise.resolve() : loadFirebase()).then(() => cloudSync()).catch(() => {}); };
+    window.__syncPoll = setInterval(poll, 45000); window.addEventListener('online', poll);
+  }
   if (S.settings.pin) showLock();
   if (FIREBASE_CONFIG && session.mode === 'google') loadFirebase().then(() => cloudSync()).catch(() => {});
 }
@@ -53,7 +57,20 @@ function snapPut(label, force) {
 const snapDaily = () => snapPut(today());
 function snapModal() {
   const L = snapList();
-  openModal('🛟 ' + t('النسخ التلقائية'), `<p class="mut" style="margin-top:0">${t('يحفظ التطبيق نسخة يوميًا على هذا الجهاز (آخر 6). الاسترجاع يستبدل بيانات حسابك الحالية بالنسخة المختارة، ويحفظ نسخة قبل الاسترجاع.')}</p>` + (L.length ? L.map((x, i) => `<div class="vtr"><div class="vti"><span class="vtic">🛟</span><div><b><bdi dir="ltr">${esc(x.d)}</bdi></b><small>${x.n} ${t('عنصر')} • ${Math.round(x.json.length / 1024)} KB</small></div></div><div class="vta"><button class="btn inl" data-a="snapRestore" data-id="${i}">↩️ ${t('استرجاع')}</button></div></div>`).join('') : `<p class="mut">${t('لا توجد نسخ بعد.')}</p>`));
+  openModal('🛟 ' + t('النسخ التلقائية'), `<p class="mut" style="margin-top:0">${t('يحفظ التطبيق نسخة يوميًا على هذا الجهاز (آخر 6). الاسترجاع يستبدل بيانات حسابك الحالية بالنسخة المختارة، ويحفظ نسخة قبل الاسترجاع.')}</p>` + (L.length ? L.map((x, i) => `<div class="vtr"><div class="vti"><span class="vtic">🛟</span><div><b><bdi dir="ltr">${esc(x.d)}</bdi></b><small>${x.n} ${t('عنصر')} • ${Math.round(x.json.length / 1024)} KB</small></div></div><div class="vta"><button class="btn inl sec" data-a="snapDone" data-id="${i}" title="${t('يعيد المهام المنتهية والمفقودة فقط، دون المساس بباقي بياناتك')}">✅ ${t('استرجاع المنتهي والمفقود')}</button><button class="btn inl" data-a="snapRestore" data-id="${i}">↩️ ${t('استرجاع')}</button></div></div>`).join('') : `<p class="mut">${t('لا توجد نسخ بعد.')}</p>`));
+}
+// استرجاع جزئي: المهام التي كانت منتهية في النسخة وصارت غير منتهية، والمهام المفقودة (غير الموجودة في السلة) — دون المساس بالباقي
+function snapDone(i) {
+  const x = snapList()[+i]; if (!x) return;
+  let old; try { old = normalizeData(JSON.parse(x.json)); } catch (e) { return toast('تعذّرت قراءة النسخة'); }
+  const inTrash = new Set((S.trash || []).filter(r => r.kind === 'task' && r.data).map(r => r.data.id));
+  const fix = [], add = [];
+  old.tasks.forEach(o => { const c = S.tasks.find(y => y.id === o.id); if (!c) { if (!inTrash.has(o.id)) add.push(o); } else if (o.done && !c.done) fix.push([c, o]); });
+  if (!fix.length && !add.length) return toast('لا يوجد شيء لاسترجاعه من هذه النسخة');
+  snapPut('قبل استرجاع المنتهي ' + new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}), true);
+  fix.forEach(([c, o]) => { c.done = true; c.doneDay = o.doneDay || c.doneDay || today(); c.doneAt = o.doneAt || c.doneAt || ''; });
+  add.forEach(o => S.tasks.push(JSON.parse(JSON.stringify(o))));
+  save(); closeModal(); shell(); toast('✅ أُعيد ' + fix.length + ' منتهية و' + add.length + ' مفقودة');
 }
 function snapRestore(i) {
   const x = snapList()[+i]; if (!x) return;
@@ -341,7 +358,7 @@ const H = {
   expPdf:() => expPdf(), expCsv:() => expCsv(false), expAllCsv:() => expCsv(true),
   expJson:() => bkExport(), bkNow:() => { bkExport(); closeModal(); }, bkLater:() => { S.settings.bkSnooze = addDays(today(), 2); save(); closeModal(); },
   rollOpt:() => { S.settings.rollover = S.settings.rollover === false; save(); settingsPage(); }, rollKeep:id => rollKeep(id),
-  snapOpen:() => snapModal(), snapRestore:id => snapRestore(id), trOpen:() => trashModal(), trRestore:id => trashRestore(id),
+  snapOpen:() => snapModal(), snapRestore:id => snapRestore(id), snapDone:id => snapDone(id), trOpen:() => trashModal(), trRestore:id => trashRestore(id),
   trDel:id => { S.trash = S.trash.filter(x => x.id !== id); save(); trashModal(); }, trEmpty:() => { if (!confirm(t('إفراغ السلة نهائيًا؟'))) return; S.trash = []; save(); trashModal(); }, vtPinOk:() => vtPinOk(),
   importPick:() => $('#imf').click(),
   doImport:() => { const r = mergeImport(pendingImport); pendingImport = null; closeModal(); refreshAll(); toast(`${t('تم استيراد')} ${r.added}`); },

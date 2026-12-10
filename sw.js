@@ -1,5 +1,5 @@
-const CACHE = 'munjez-v2.9.0';
-const V = '?v=2.9.0';
+const CACHE = 'munjez-v2.9.1';
+const V = '?v=2.9.1';
 const ASSETS = ['./', './index.html', './styles.css'+V, './js/core.js'+V, './js/tasks.js'+V, './js/tools.js'+V, './js/shell.js'+V, './js/azkar.js'+V, './js/push.js'+V, './js/start.js'+V, './manifest.json', './icon-192.png', './icon-512.png', './icon-1024.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

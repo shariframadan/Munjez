@@ -1,6 +1,6 @@
 'use strict';
 /* ============ إعدادات عامة ============ */
-const VERSION = '2.9.0';
+const VERSION = '2.9.1';
 // للمزامنة بحساب جوجل: ضع إعدادات Firebase هنا (الخطوات في الشرح المرفق). لو فاضي يشتغل التطبيق بوضع الضيف/الأوفلاين.
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCeqya2DH8tj9wsvbtfa3kpfTbiB8Es_CE",
@@ -147,6 +147,9 @@ function flat(d) {
   Object.keys(d.settings || {}).forEach(k => { m['g:' + k] = J(d.settings[k]); });
   return m;
 }
+// تغييرات تلقائية (نقل/تكرار/تنبيه) لا تأخذ ختمًا زمنيًا جديدًا: وإلا غلبت إنهاء/تعديل المستخدم القادم من جهاز آخر
+function quietEnd() { if (S) SNAP = flat(S); }
+const sigOf = d => { const so = o => { const r = {}; Object.keys(o || {}).sort().forEach(k => { r[k] = o[k]; }); return r; }; return JSON.stringify([so(flat(d)), so(d._st), so(d._gone)]); };
 function stamp() {
   if (!S) return;
   S._st = S._st || {}; S._gone = S._gone || {};
@@ -303,18 +306,27 @@ async function cloudSync() {
       const u = await new Promise(res => { const un = fb.auth.onAuthStateChanged(x => { try { un(); } catch (e) {} res(x); }); });
       if (!u || u.uid !== session.uid) { syncInfo.err = 'auth'; return false; }
       const ref = fb.db.collection('munjez').doc(session.uid);
-      const snap = await ref.get();
-      stamp();
       let changed = false;
-      if (snap.exists) {
-        const cd = normalizeData(JSON.parse(snap.data().json));
-        const before = JSON.stringify(flat(S));
-        const m = normalizeData(mergeData(S, cd));
-        changed = JSON.stringify(flat(m)) !== before;
-        S = m; SNAP = flat(S);
-        try { localStorage.setItem(dataKey(), JSON.stringify(S)); } catch (e) {}
+      const run = async read => {            // قراءة ← دمج ← كتابة (داخل معاملة حتى لا يطغى جهاز على آخر)
+        const snap = await read();
+        stamp();
+        let same = false;
+        if (snap.exists) {
+          const cd = normalizeData(JSON.parse(snap.data().json));
+          const before = JSON.stringify(flat(S));
+          const m = normalizeData(mergeData(S, cd));
+          changed = changed || JSON.stringify(flat(m)) !== before;
+          same = sigOf(m) === sigOf(cd);
+          S = m; SNAP = flat(S);
+          try { localStorage.setItem(dataKey(), JSON.stringify(S)); } catch (e) {}
+        }
+        return {same, snap};
+      };
+      if (fb.db.runTransaction) {
+        await fb.db.runTransaction(async tx => { const r = await run(() => tx.get(ref)); if (!r.same) tx.set(ref, {json:JSON.stringify(S), updated:S.updated}); });
+      } else {
+        const r = await run(() => ref.get()); if (!r.same) await ref.set({json:JSON.stringify(S), updated:S.updated});
       }
-      await ref.set({json:JSON.stringify(S), updated:S.updated});
       syncInfo.last = Date.now(); syncInfo.err = '';
       if (changed) { LANG = S.settings.lang || 'ar'; applyLang(); applyTheme(); if ($('#modal').hidden) shell(); }
       return true;
@@ -380,7 +392,7 @@ function nextOcc(r, from) {
   return null;
 }
 function ensureRecurring() {
-  const td = today(); let changed = false;
+  const td = today(); let changed = false; stamp();
   S.tasks.slice().forEach(x => {
     if (!x.repeat || x.repeat === 'none') return;
     if (!x.nextDue) x.nextDue = nextOcc(x.repeat, x.date);
@@ -392,6 +404,6 @@ function ensureRecurring() {
       x.nextDue = nextOcc(x.repeat, x.nextDue); changed = true;
     }
   });
-  if (changed) save();
+  if (changed) { quietEnd(); save(); }
 }
 
