@@ -1,6 +1,6 @@
 'use strict';
 /* ============ إعدادات عامة ============ */
-const VERSION = '2.9.1';
+const VERSION = '2.9.3';
 // للمزامنة بحساب جوجل: ضع إعدادات Firebase هنا (الخطوات في الشرح المرفق). لو فاضي يشتغل التطبيق بوضع الضيف/الأوفلاين.
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCeqya2DH8tj9wsvbtfa3kpfTbiB8Es_CE",
@@ -148,6 +148,12 @@ function flat(d) {
   return m;
 }
 // تغييرات تلقائية (نقل/تكرار/تنبيه) لا تأخذ ختمًا زمنيًا جديدًا: وإلا غلبت إنهاء/تعديل المستخدم القادم من جهاز آخر
+// إعادة رسم بعد وصول تحديث من السحابة: بلا قفز لأعلى الصفحة، وبلا مقاطعة من يكتب
+const typing = () => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
+function softRefresh() {
+  if (typing()) { ui._dirty = true; return; }
+  const y = window.scrollY; shell(); window.scrollTo(0, y);
+}
 function quietEnd() { if (S) SNAP = flat(S); }
 const sigOf = d => { const so = o => { const r = {}; Object.keys(o || {}).sort().forEach(k => { r[k] = o[k]; }); return r; }; return JSON.stringify([so(flat(d)), so(d._st), so(d._gone)]); };
 function stamp() {
@@ -328,7 +334,7 @@ async function cloudSync() {
         const r = await run(() => ref.get()); if (!r.same) await ref.set({json:JSON.stringify(S), updated:S.updated});
       }
       syncInfo.last = Date.now(); syncInfo.err = '';
-      if (changed) { LANG = S.settings.lang || 'ar'; applyLang(); applyTheme(); if ($('#modal').hidden) shell(); }
+      if (changed) { LANG = S.settings.lang || 'ar'; applyLang(); applyTheme(); if ($('#modal').hidden) softRefresh(); }
       return true;
     } catch (e) { syncInfo.err = (e && (e.code || e.message)) || 'error'; return false; }
   })();

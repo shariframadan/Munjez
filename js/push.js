@@ -36,19 +36,20 @@ function pushList() {
   } catch (e) {}
   return L.sort((a, b) => a.at - b.at).slice(0, 150);
 }
-let pushTm = null, pushLast = '';
+let pushTm = null, pushLast = '', pushErr = '';
+const pushStep = (st, p) => p.catch(e => { throw new Error(st + ': ' + ((e && (e.name && e.name !== 'Error' ? e.name + ' ' : '') + (e.message || '')) || e)); });
 function pushQueue() { if (!S || !pushOn()) return; clearTimeout(pushTm); pushTm = setTimeout(() => pushSync(), 4000); }
 async function pushPost(path, body) {
-  const r = await fetch(pushBase() + path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
-  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const r = await pushStep('الخادم ' + path, fetch(pushBase() + path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}));
+  if (!r.ok) { let m = ''; try { m = (await r.json()).error || ''; } catch (e) {} throw new Error('الخادم ' + path + ': HTTP ' + r.status + ' ' + m); }
   return r.json();
 }
 async function pushSub(create) {
-  const reg = await navigator.serviceWorker.ready;
+  const reg = await pushStep('عامل الخدمة', Promise.race([navigator.serviceWorker.ready, new Promise((_, rj) => setTimeout(() => rj(new Error('لم يبدأ عامل الخدمة — أعد تحميل الصفحة')), 8000))]));
   let sub = await reg.pushManager.getSubscription();
   if (!sub && create) {
-    const k = await (await fetch(pushBase() + '/vapid')).json();
-    sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:pushU8(k.key)});
+    const k = await pushStep('رابط الخادم /vapid', fetch(pushBase() + '/vapid').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(j => { if (!j.key) throw new Error('الخادم بلا مفتاح VAPID (راجع الأسرار)'); return j; }));
+    sub = await pushStep('اشتراك المتصفح', reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:pushU8(k.key)}));
   }
   return sub;
 }
@@ -61,7 +62,7 @@ async function pushSync(force) {
     if (!force && sig === pushLast) return true;
     await pushPost('/sync', {key:pushKey(), sub:sub.toJSON(), reminders});
     pushLast = sig; return true;
-  } catch (e) { return false; }
+  } catch (e) { pushErr = String(e && e.message || e); return false; }
 }
 async function pushEnable(url) {
   if (!pushSupported()) return toast('جهازك أو متصفحك لا يدعم إشعارات الخلفية (على الآيفون ثبّت التطبيق على الشاشة الرئيسية أولًا)');
@@ -73,9 +74,9 @@ async function pushEnable(url) {
   try {
     try { localStorage.setItem(PUSH_FLAG, '1'); } catch (e) {}
     const ok = await pushSync(true);
-    if (!ok) throw new Error('sync');
+    if (!ok) throw new Error(pushErr || 'sync');
     toast('✅ تم تفعيل إشعارات الخلفية');
-  } catch (e) { try { localStorage.removeItem(PUSH_FLAG); } catch (e2) {} toast('تعذّر الاتصال بالخادم — راجع الرابط'); }
+  } catch (e) { try { localStorage.removeItem(PUSH_FLAG); } catch (e2) {} const m = document.createElement('div'); m.className = 'toast'; m.style.cssText = 'max-width:92vw;white-space:normal;direction:rtl'; m.textContent = 'تعذّر التفعيل — ' + String(e.message || e); document.body.appendChild(m); setTimeout(() => m.remove(), 9000); }
   settingsPage();
 }
 async function pushDisable() {

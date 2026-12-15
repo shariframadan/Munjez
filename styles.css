@@ -166,3 +166,5 @@ small.mut{color:var(--mut)}
 .azchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;flex:none}
 .azchips button{flex:none;padding:8px 14px;border-radius:99px;background:var(--card);border:1.5px solid var(--bd);font-weight:600;font-size:15px}.azchips button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 .azli{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--bd);text-align:start;width:100%}.azli i{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--pri);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;color:transparent}.azli.dn i{background:var(--pri);color:#fff}.azli span{flex:1;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.azli small{color:var(--mut)}
+.totop{position:fixed;left:14px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:19;width:44px;height:44px;border-radius:50%;background:var(--pri);color:#fff;font-size:22px;font-weight:800;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.28);opacity:.92;display:flex;align-items:center;justify-content:center}
+.totop[hidden]{display:none}

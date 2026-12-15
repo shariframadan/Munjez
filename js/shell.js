@@ -10,13 +10,23 @@ function shell() {
   applyTheme(); showPage(ui.page);
 }
 function showPage(p) {
-  ui.page = p; document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === p));
+  ui.page = p; try { localStorage.setItem('munjez_page', p); } catch (e) {} document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === p));
   if (p === 'home') homePage(); else if (p === 'money') moneyPage(); else if (p === 'mizan') mizanPage(); else if (p === 'ach') achPage(); else settingsPage();
   scrollTo(0, 0);
 }
 function refreshAll() { showPage(ui.page); }
 function startApp() {
+  { let lp = null, sy = null; try { lp = localStorage.getItem('munjez_page'); sy = JSON.parse(sessionStorage.getItem('munjez_sy') || 'null'); } catch (e) {}
+    if (['home', 'money', 'mizan', 'ach', 'settings'].includes(lp)) ui.page = lp; ui._restoreY = sy && sy.p === ui.page ? +sy.y || 0 : 0; }
   LANG = S.settings.lang || 'ar'; savePrefs(); ensureRecurring(); const mvd = rollover(); shell(); checkReminders(); if (mvd.length) setTimeout(() => rollModal(mvd), 800); pushQueue(); if (!remTimer) remTimer = setInterval(() => { checkReminders(); if (ui.agenda && ui.page === 'home' && ui.date === today() && !document.hidden) renderList(); }, 15000);
+  if (ui._restoreY) { const y = ui._restoreY; ui._restoreY = 0; setTimeout(() => window.scrollTo(0, y), 80); }
+  if (!window.__scrollHook) {
+    window.__scrollHook = true; let tm = null;
+    const upd = () => { const b = $('#totop'); if (b) b.hidden = window.scrollY < 500; try { sessionStorage.setItem('munjez_sy', JSON.stringify({p:ui.page, y:Math.round(window.scrollY)})); } catch (e) {} };
+    window.addEventListener('scroll', () => { if (!tm) tm = setTimeout(() => { tm = null; upd(); }, 150); }, {passive:true});
+    document.addEventListener('focusout', () => setTimeout(() => { if (ui._dirty && !typing() && $('#modal').hidden) { ui._dirty = false; softRefresh(); } }, 400));
+    upd();
+  }
   snapDaily(); trashPurge(); setTimeout(backupNag, 2500);
   if (!window.__syncPoll) {
     const poll = () => { if (document.hidden || !S || !session || session.mode !== 'google' || !FIREBASE_CONFIG) return; (fb.ready ? Promise.resolve() : loadFirebase()).then(() => cloudSync()).catch(() => {}); };
@@ -339,7 +349,7 @@ const H = {
   },
   delCat:id => { if (!confirm(LANG === 'en' ? 'Delete category?' : 'حذف الفئة؟ المهام اللي فيها هتفضل بدون فئة.')) return; S.cats = S.cats.filter(c => c.id !== id); if (ui.cat === id) ui.cat = 'all'; save(); refreshAll(); },
   filter:id => { ui.filter = id; ui.agenda = false; try { localStorage.setItem('munjez_agenda', ''); } catch (e) {} refreshHome(); },
-  toggle:id => toggleTask(id), subToggle:(id, el) => toggleSub(id, +el.dataset.i),
+  toTop:() => window.scrollTo({top:0, behavior:'smooth'}), toggle:id => toggleTask(id), subToggle:(id, el) => toggleSub(id, +el.dataset.i),
   subDel:(id, el) => { const x = T(id); x.subs.splice(+el.dataset.i, 1); syncDone(x); save(); refreshHome(); },
   vtOpen:() => vtGate(vtOpen), vtPrevId:id => { const r = S.vault.recs.find(x => x.id === id); if (r) vtPreview(r); }, vtPrint:() => { if (vtLast) printHTML(vtLast); }, vtFix:id => vtFix(id), vtDenOk:() => vtDenOk(), vtCsv:() => vtCsv(), vtCfgOk:() => vtCfgOk(),
   vtDelRec:id => { if (!confirm(t('حذف هذا المحضر من السجل؟'))) return; const dx = S.vault.recs.find(x => x.id === id); if (dx) trashAdd('vault', dx, dx.no + ' — ' + dx.date); S.vault.recs = S.vault.recs.filter(x => x.id !== id); save(); vtHist(); },

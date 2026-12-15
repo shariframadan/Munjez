@@ -22,12 +22,23 @@ function syncDone(x) {
   if (x.subs.length) { const all = x.subs.every(s => s.d); if (all !== x.done) setDone(x, all); }
 }
 function setDone(x, v) { x.done = v; x.doneDay = v ? today() : null; x.doneAt = v ? nowHM() : ''; }
+// المهمة المنتهية تنتقل لأسفل القائمة: نثبّت الشاشة على المهمة المجاورة (لا على المهمة نفسها) فتبقى في مكانك
+function anchorNear(id) {
+  const el = document.querySelector('#list [data-tid="' + id + '"]'); if (!el) return undefined;
+  const n = el.nextElementSibling, p = el.previousElementSibling;
+  return n && n.dataset.tid ? n.dataset.tid : p && p.dataset.tid ? p.dataset.tid : undefined;
+}
 function toggleTask(id) {
   const x = T(id); if (!x) return;
+  const near = anchorNear(id);
   setDone(x, !x.done); if (x.done) x.subs.forEach(s => { if (!s.d) { s.d = true; s.doneAt = nowHM(); } });
-  save(); refreshHome(id);
+  save(); refreshHome(near);
 }
-function toggleSub(id, i) { const x = T(id); if (!x || !x.subs[i]) return; x.subs[i].d = !x.subs[i].d; x.subs[i].doneAt = x.subs[i].d ? nowHM() : ''; syncDone(x); save(); refreshHome(id); }
+function toggleSub(id, i) {
+  const x = T(id); if (!x || !x.subs[i]) return; const near = anchorNear(id), was = x.done;
+  x.subs[i].d = !x.subs[i].d; x.subs[i].doneAt = x.subs[i].d ? nowHM() : ''; syncDone(x); save();
+  refreshHome(x.done !== was ? near : id);   // إن اكتملت المهمة بإنهاء آخر فرعية فستنتقل: نثبّت على جارتها
+}
 const TIME_RE = /\s*(?:@\s*)?([0-9٠-٩]{1,2})[:：]([0-9٠-٩]{2})\s*(ص|م|am|pm|AM|PM)?\s*$/;
 function parseSubItem(str) {
   str = String(str).trim(); const m = str.match(TIME_RE); let time = '';
