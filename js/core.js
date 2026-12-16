@@ -1,6 +1,6 @@
 'use strict';
 /* ============ إعدادات عامة ============ */
-const VERSION = '2.9.3';
+const VERSION = '2.9.4';
 // للمزامنة بحساب جوجل: ضع إعدادات Firebase هنا (الخطوات في الشرح المرفق). لو فاضي يشتغل التطبيق بوضع الضيف/الأوفلاين.
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyCeqya2DH8tj9wsvbtfa3kpfTbiB8Es_CE",

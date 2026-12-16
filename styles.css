@@ -79,7 +79,7 @@ main{padding:12px}
 .cal .d.g{background:var(--pri);color:#fff}.cal .d.t{outline:2px solid var(--warn)}.cal .d.e{background:none}
 .sect{font-size:18px;font-weight:800;margin:4px 2px 8px}
 .set{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}.set:last-child{border:0}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .mbox{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px}
 .mh{display:flex;justify-content:space-between;align-items:center;font-size:19px;font-weight:800;margin-bottom:8px}
 .mh button{font-size:22px;color:var(--mut);width:40px;height:40px}
@@ -88,7 +88,7 @@ main{padding:12px}
 .lbox{background:var(--card);border-radius:24px;padding:28px 22px;max-width:400px;width:100%;text-align:center;box-shadow:var(--shadow);border:1px solid var(--bd)}
 .lbox .big{width:84px;height:84px;margin:0 auto 12px;border-radius:24px;background:linear-gradient(135deg,#14b8a6,#0f766e);color:#fff;font-size:50px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f2937;border:1.5px solid #d1d5db;border-radius:14px;padding:13px;width:100%;font-weight:700;margin:16px 0 10px}
-.lock{position:fixed;inset:0;z-index:100;background:var(--pri);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.lock{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;background:var(--pri);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
 .pins{display:flex;gap:12px;margin:6px 0 10px}.pins i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}.pins i.f{background:#fff}
 .pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px}.pad button{height:64px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:24px;font-weight:700}
 .chartbox{overflow:auto}.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:6px}
@@ -101,7 +101,7 @@ small.mut{color:var(--mut)}
 .r2>*{flex:1 1 0;min-width:0}
 .mzsum{display:flex;gap:14px;align-items:center;margin-bottom:12px}
 .mzring{position:relative;width:112px;height:112px;flex:none}.mzring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.mzpct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800}.mzpct small{font-size:14px;margin-inline-start:2px}
+.mzpct{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800}.mzpct small{font-size:14px;margin-inline-start:2px}
 .mzinfo{flex:1;min-width:0}.mzpts{font-size:15px;color:var(--mut)}.mzpts b{font-size:28px;color:var(--pri)}.mztier{font-weight:800;margin-top:2px}.mzq{font-size:13px;color:var(--mut)}
 .mzh{display:flex;align-items:center;gap:10px;cursor:pointer}
 .mzic{width:42px;height:42px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
@@ -133,7 +133,7 @@ small.mut{color:var(--mut)}
 .ahr{font-weight:800;color:var(--mut);font-size:13px;margin:12px 4px 4px}
 .anow{display:flex;align-items:center;gap:8px;color:var(--out);font-weight:700;font-size:13px;margin:8px 0}.anow:after{content:'';flex:1;border-top:2px solid var(--out)}
 [hidden]{display:none!important}
-.azv{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column}
+.azv{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;background:var(--bg);display:flex;flex-direction:column}
 .azh{display:flex;align-items:center;gap:10px;background:var(--pri);color:#fff;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top))}
 .azh b{flex:1;font-size:18px}.azh button{font-size:22px;color:#fff;width:40px;height:40px}.azh span{font-size:14px;opacity:.9}
 .azbar{height:5px;background:rgba(255,255,255,.25);flex:none}.azbar i{display:block;height:100%;background:#fff;transition:width .3s}
@@ -168,3 +168,97 @@ small.mut{color:var(--mut)}
 .azli{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--bd);text-align:start;width:100%}.azli i{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--pri);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;color:transparent}.azli.dn i{background:var(--pri);color:#fff}.azli span{flex:1;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.azli small{color:var(--mut)}
 .totop{position:fixed;left:14px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:19;width:44px;height:44px;border-radius:50%;background:var(--pri);color:#fff;font-size:22px;font-weight:800;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.28);opacity:.92;display:flex;align-items:center;justify-content:center}
 .totop[hidden]{display:none}
+
+/* ===== توافق مع المتصفحات القديمة (أندرويد 4.4 / Chrome < 87) ===== */
+html[dir=rtl].nogap .hact>*+*{margin-right:8px}
+html[dir=ltr].nogap .hact>*+*{margin-left:8px}
+html[dir=rtl].nogap .datebar>*+*{margin-right:6px}
+html[dir=ltr].nogap .datebar>*+*{margin-left:6px}
+html.nogap .datebar{margin-bottom:-6px}
+html.nogap .datebar>*{margin-bottom:6px}
+html[dir=rtl].nogap .cats>*+*{margin-right:8px}
+html[dir=ltr].nogap .cats>*+*{margin-left:8px}
+html[dir=rtl].nogap .cat>*+*{margin-right:6px}
+html[dir=ltr].nogap .cat>*+*{margin-left:6px}
+html[dir=rtl].nogap .prow>*+*{margin-right:8px}
+html[dir=ltr].nogap .prow>*+*{margin-left:8px}
+html.nogap .prow{margin-bottom:-8px}
+html.nogap .prow>*{margin-bottom:8px}
+html[dir=rtl].nogap .row>*+*{margin-right:8px}
+html[dir=ltr].nogap .row>*+*{margin-left:8px}
+html.nogap .row{margin-bottom:-8px}
+html.nogap .row>*{margin-bottom:8px}
+html[dir=rtl].nogap .pri>*+*{margin-right:6px}
+html[dir=ltr].nogap .pri>*+*{margin-left:6px}
+html[dir=rtl].nogap .filters>*+*{margin-right:6px}
+html[dir=ltr].nogap .filters>*+*{margin-left:6px}
+html[dir=rtl].nogap .trow>*+*{margin-right:10px}
+html[dir=ltr].nogap .trow>*+*{margin-left:10px}
+html[dir=rtl].nogap .ttl>*+*{margin-right:7px}
+html[dir=ltr].nogap .ttl>*+*{margin-left:7px}
+html[dir=rtl].nogap .meta>*+*{margin-right:10px}
+html[dir=ltr].nogap .meta>*+*{margin-left:10px}
+html.nogap .meta{margin-bottom:-10px}
+html.nogap .meta>*{margin-bottom:10px}
+html[dir=rtl].nogap .tact>*+*{margin-right:2px}
+html[dir=ltr].nogap .tact>*+*{margin-left:2px}
+html.nogap .tact{margin-bottom:-2px}
+html.nogap .tact>*{margin-bottom:2px}
+html[dir=rtl].nogap .srow>*+*{margin-right:8px}
+html[dir=ltr].nogap .srow>*+*{margin-left:8px}
+html[dir=rtl].nogap .addsub .inl>*+*{margin-right:6px}
+html[dir=ltr].nogap .addsub .inl>*+*{margin-left:6px}
+html[dir=rtl].nogap .set>*+*{margin-right:10px}
+html[dir=ltr].nogap .set>*+*{margin-left:10px}
+html[dir=rtl].nogap .gbtn>*+*{margin-right:10px}
+html[dir=ltr].nogap .gbtn>*+*{margin-left:10px}
+html.nogap .lock>*+*{margin-top:14px}
+html[dir=rtl].nogap .pins>*+*{margin-right:12px}
+html[dir=ltr].nogap .pins>*+*{margin-left:12px}
+html[dir=rtl].nogap .legend>*+*{margin-right:14px}
+html[dir=ltr].nogap .legend>*+*{margin-left:14px}
+html.nogap .legend{margin-bottom:-6px}
+html.nogap .legend>*{margin-bottom:6px}
+html[dir=rtl].nogap .hl>*+*{margin-right:8px}
+html[dir=ltr].nogap .hl>*+*{margin-left:8px}
+html[dir=rtl].nogap .txr>*+*{margin-right:8px}
+html[dir=ltr].nogap .txr>*+*{margin-left:8px}
+html[dir=rtl].nogap .mzsum>*+*{margin-right:14px}
+html[dir=ltr].nogap .mzsum>*+*{margin-left:14px}
+html[dir=rtl].nogap .mzh>*+*{margin-right:10px}
+html[dir=ltr].nogap .mzh>*+*{margin-left:10px}
+html[dir=rtl].nogap .mzrow>*+*{margin-right:10px}
+html[dir=ltr].nogap .mzrow>*+*{margin-left:10px}
+html[dir=rtl].nogap .mzsk>*+*{margin-right:8px}
+html[dir=ltr].nogap .mzsk>*+*{margin-left:8px}
+html[dir=rtl].nogap .mzopt>*+*{margin-right:8px}
+html[dir=ltr].nogap .mzopt>*+*{margin-left:8px}
+html[dir=rtl].nogap .mzdays>*+*{margin-right:6px}
+html[dir=ltr].nogap .mzdays>*+*{margin-left:6px}
+html.nogap .mzdays{margin-bottom:-6px}
+html.nogap .mzdays>*{margin-bottom:6px}
+html[dir=rtl].nogap .ag>*+*{margin-right:8px}
+html[dir=ltr].nogap .ag>*+*{margin-left:8px}
+html[dir=rtl].nogap .anow>*+*{margin-right:8px}
+html[dir=ltr].nogap .anow>*+*{margin-left:8px}
+html[dir=rtl].nogap .azh>*+*{margin-right:10px}
+html[dir=ltr].nogap .azh>*+*{margin-left:10px}
+html[dir=rtl].nogap .vtr>*+*{margin-right:10px}
+html[dir=ltr].nogap .vtr>*+*{margin-left:10px}
+html.nogap .vtr{margin-bottom:-10px}
+html.nogap .vtr>*{margin-bottom:10px}
+html[dir=rtl].nogap .vti>*+*{margin-right:10px}
+html[dir=ltr].nogap .vti>*+*{margin-left:10px}
+html[dir=rtl].nogap .vta>*+*{margin-right:6px}
+html[dir=ltr].nogap .vta>*+*{margin-left:6px}
+html[dir=rtl].nogap .aznv>*+*{margin-right:8px}
+html[dir=ltr].nogap .aznv>*+*{margin-left:8px}
+html[dir=rtl].nogap .azchips>*+*{margin-right:8px}
+html[dir=ltr].nogap .azchips>*+*{margin-left:8px}
+html[dir=rtl].nogap .azli>*+*{margin-right:10px}
+html[dir=ltr].nogap .azli>*+*{margin-left:10px}
+@supports not (aspect-ratio:1){.cal .d,.mzcell{height:46px}}
+@supports not (margin-inline-start:0){
+html[dir=rtl] .subs{padding-right:10px}html[dir=ltr] .subs{padding-left:10px}
+html[dir=rtl] .srow .x,html[dir=rtl] .mzopt b{margin-right:auto}html[dir=ltr] .srow .x,html[dir=ltr] .mzopt b{margin-left:auto}
+html[dir=rtl] .mzpct small{margin-right:2px}html[dir=ltr] .mzpct small{margin-left:2px}}
